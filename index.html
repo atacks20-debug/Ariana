@@ -19,8 +19,18 @@
 const $=id=>document.getElementById(id), audio=$('audio'), play=$('play'), music=$('music');
 function state(){music.textContent=audio.paused?'♫ Música':'Ⅱ Pausar';play.textContent=audio.paused?'▶':'Ⅱ';play.setAttribute('aria-label',audio.paused?'Reproducir música':'Pausar música')}
 function toggle(){if(audio.paused)audio.play().catch(()=>{});else audio.pause();}music.addEventListener('click',toggle);play.addEventListener('click',toggle);audio.addEventListener('play',state);audio.addEventListener('pause',state);
-let moves=0;const no=$('no'), actions=$('actions');function dodge(e){if(moves>=5)return;const area=actions.getBoundingClientRect();if(area.width<210)return;moves++;no.style.position='absolute';no.style.left=Math.round(Math.random()*Math.max(0,area.width-no.offsetWidth))+'px';no.style.top=Math.round(Math.random()*35)+'px';if(moves===5)$('caption').textContent='Ya se cansó de correr. Tú decides ♡';}
-no.addEventListener('pointerenter',dodge);no.addEventListener('click',()=>{if(moves<5){dodge();return;}$('decline').style.display='block';no.style.display='none';$('yes').style.display='none';$('caption').style.display='none';});
+const no=$('no'),actions=$('actions'),yes=$('yes');let jumps=0;
+function dodge(e){
+ if(e){e.preventDefault();e.stopPropagation();}
+ if(actions.style.minHeight!=='136px')actions.style.minHeight='136px';
+ no.style.position='absolute';
+ const box=actions.getBoundingClientRect(),yr=yes.getBoundingClientRect(),w=no.offsetWidth,h=no.offsetHeight,maxX=Math.max(0,box.width-w),maxY=Math.max(0,box.height-h);
+ const cur=no.getBoundingClientRect(),options=[];
+ for(let i=0;i<70;i++){let x=Math.random()*maxX,y=Math.random()*maxY;let left=box.left+x,top=box.top+y;let overlap=left<yr.right+7&&left+w>yr.left-7&&top<yr.bottom+7&&top+h>yr.top-7;let near=e&&typeof e.clientX==='number'&&e.clientX>=left-9&&e.clientX<=left+w+9&&e.clientY>=top-9&&e.clientY<=top+h+9;if(!overlap&&!near)options.push({x,y,dist:Math.hypot(left-cur.left,top-cur.top)});}
+ options.sort((a,b)=>b.dist-a.dist);const next=options[0]||{x:jumps%2?0:maxX,y:jumps%2?0:maxY};no.style.left=Math.round(next.x)+'px';no.style.top=Math.round(next.y)+'px';jumps++;
+ const hints=['Ups, se escapó ♡','¡Atrápame si puedes! 🎀','Sigue jugando ♡','Qué travieso ese lacito.'];$('caption').textContent=hints[jumps%hints.length];
+}
+no.addEventListener('pointerenter',dodge);no.addEventListener('pointerdown',dodge);no.addEventListener('click',dodge);
 $('yes').addEventListener('click',()=>{$('details').classList.add('show');$('actions').style.display='none';$('caption').textContent='♥ Sabía que esta historia tenía una cita pendiente.';audio.play().catch(()=>{});for(let i=0;i<35;i++){const h=document.createElement('span');h.className='heartfall';h.textContent=['♡','♥','🎀'][i%3];h.style.left=Math.random()*100+'vw';h.style.animationDelay=Math.random()*1.4+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),4700);}setTimeout(()=>$('details').scrollIntoView({behavior:'smooth',block:'start'}),250);});
 const form=$('form'),date=$('date'),time=$('time'),message=$('message'),confirm=$('confirm');const today=new Date();date.min=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');form.addEventListener('input',()=>{confirm.disabled=!(date.value&&time.value&&message.value.trim()&&form.checkValidity())});form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity()||!message.value.trim())return;const day=new Date(date.value+'T12:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});const msg='¡Sí! Me encantaría salir contigo ♡\nDía: '+day+'\nHora: '+time.value+'\nMensaje: '+message.value.trim()+'\nCon cariño, Ariana ❤️';window.open('https://wa.me/51981947363?text='+encodeURIComponent(msg),'_blank','noopener');});
 </script></body></html>
